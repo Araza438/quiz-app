@@ -11,40 +11,45 @@ import questions from "../data/Questions";
 
 const Quiz = () => {
   const [current, setCurrent] = useState(0);
-  const [selected, setSelected] = useState("");
+  const [answers, setAnswers] = useState({});
+  const [showResult, setShowResult] = useState(false);
 
   const question = questions[current];
   const isLastQuestion = current === questions.length - 1;
 
+  
+  const handleSelect = (option) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [current]: option,
+    }));
+  };
+
+ 
   const next = () => {
     if (current < questions.length - 1) {
       setCurrent(current + 1);
-      setSelected("");
     }
   };
 
+  
   const prev = () => {
     if (current > 0) {
       setCurrent(current - 1);
-      setSelected("");
     }
   };
 
+ 
   const submit = () => {
-    alert("Quiz Submitted!");
-    setCurrent(0);
-    setSelected("");
+    setShowResult(true);
   };
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
-
       <Header />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-
         <div className="lg:col-span-3">
-
           <QuestionCard
             question={question}
             index={current}
@@ -54,8 +59,10 @@ const Quiz = () => {
             <Option
               key={option}
               option={option}
-              selected={selected === option}
-              onClick={() => setSelected(option)}
+              selected={answers[current] === option}
+              onClick={() => handleSelect(option)}
+              correctAnswer={question.answer}
+              showResult={showResult}
             />
           ))}
 
@@ -63,22 +70,21 @@ const Quiz = () => {
             prev={prev}
             next={next}
             submit={submit}
-            isNextDisabled={!selected}
+            isNextDisabled={!answers[current]}
             isLastQuestion={isLastQuestion}
           />
 
           <Explanation text={question.explanation} />
-
         </div>
 
         <Navigation
           questions={questions}
           current={current}
           setCurrent={setCurrent}
+          answers={answers}
+          showResult={showResult}
         />
-
       </div>
-
     </div>
   );
 };
