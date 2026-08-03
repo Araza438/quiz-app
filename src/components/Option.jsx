@@ -1,17 +1,39 @@
-const Option = ({ option, onClick, selected }) => {
+const Option = ({option, selected, onClick, correctAnswer, showResult}) => {
+  const isCorrect = option === correctAnswer;
+
   return (
     <div
-      onClick={onClick}
-      className={`mt-4 p-5 rounded-xl shadow cursor-pointer
+      onClick={!showResult ? onClick : undefined}
+      className={`
+        mt-4 p-5 rounded-xl border cursor-pointer transition
 
-      ${
-        selected
-          ? "bg-blue-500 text-white"
-          : "bg-white hover:bg-gray-100"
-      }
+        ${showResult
+          ? isCorrect
+            ? "bg-green-100 border-green-500"
+            : selected
+              ? "bg-red-100 border-red-500"
+              : "bg-white"
+          : selected
+            ? "bg-blue-500 text-white border-blue-500"
+            : "bg-white hover:bg-gray-100 border-gray-300"
+        }
       `}
     >
-      {option}
+      <div className="flex justify-between items-center">
+        <span>{option}</span>
+
+        {showResult && (
+          <>
+            {isCorrect && (
+              <span className="text-green-600 text-xl">✔️</span>
+            )}
+
+            {!isCorrect && selected && (
+              <span className="text-red-600 text-xl">❌</span>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };

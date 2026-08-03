@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Header from "../components/Header";
 import QuestionCard from "../components/QuestionCard";
@@ -10,39 +11,66 @@ import Explanation from "../components/Explanation";
 import questions from "../data/Questions";
 
 const Quiz = () => {
+  const navigate = useNavigate();
+
   const [current, setCurrent] = useState(0);
-  const [selected, setSelected] = useState("");
+  const [answers, setAnswers] = useState({});
+  const [showResult, setShowResult] = useState(false);
 
   const question = questions[current];
   const isLastQuestion = current === questions.length - 1;
 
+  // Save selected answer
+  const handleSelect = (option) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [current]: option,
+    }));
+  };
+
+  // Next Question
   const next = () => {
     if (current < questions.length - 1) {
       setCurrent(current + 1);
-      setSelected("");
     }
   };
 
+  // Previous Question
   const prev = () => {
     if (current > 0) {
       setCurrent(current - 1);
-      setSelected("");
     }
   };
 
+  // Submit Quiz
   const submit = () => {
-    alert("Quiz Submitted!");
-    setCurrent(0);
-    setSelected("");
+    setShowResult(true);
+  };
+
+  // Logout
+  const logout = () => {
+    localStorage.removeItem("isLoggedIn");
+    navigate("/");
   };
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
 
-      <Header />
+      
+      <div className="flex justify-between items-center mb-6">
+        <Header />
+
+        <button
+          onClick={logout}
+          className="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg"
+        >
+          Logout
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 
+        {/* Left Side */}
         <div className="lg:col-span-3">
 
           <QuestionCard
@@ -54,8 +82,10 @@ const Quiz = () => {
             <Option
               key={option}
               option={option}
-              selected={selected === option}
-              onClick={() => setSelected(option)}
+              selected={answers[current] === option}
+              onClick={() => handleSelect(option)}
+              correctAnswer={question.answer}
+              showResult={showResult}
             />
           ))}
 
@@ -63,7 +93,7 @@ const Quiz = () => {
             prev={prev}
             next={next}
             submit={submit}
-            isNextDisabled={!selected}
+            isNextDisabled={!answers[current]}
             isLastQuestion={isLastQuestion}
           />
 
@@ -71,10 +101,13 @@ const Quiz = () => {
 
         </div>
 
+        {/* Right Side Navigation */}
         <Navigation
           questions={questions}
           current={current}
           setCurrent={setCurrent}
+          answers={answers}
+          showResult={showResult}
         />
 
       </div>
